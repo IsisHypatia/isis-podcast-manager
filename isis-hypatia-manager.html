@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Isis Hypatia — Gestión de Podcast</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --rose: #C9727A;
+    --rose-light: #F5E8E9;
+    --rose-mid: #E8C5C8;
+    --rose-dark: #8B4A4E;
+    --gold: #C9A84C;
+    --gold-light: #FAF3E0;
+    --gold-mid: #E8D5A0;
+    --ink: #1C1714;
+    --ink-mid: #4A3F38;
+    --ink-soft: #7A6E68;
+    --paper: #FDFAF7;
+    --paper-warm: #F7F1EA;
+    --paper-card: #FFFFFF;
+    --border: rgba(28,23,20,0.1);
+    --border-mid: rgba(28,23,20,0.2);
+    --shadow-soft: 0 2px 16px rgba(28,23,20,0.06);
+    --shadow-card: 0 4px 24px rgba(28,23,20,0.08);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --transition: 0.2s ease;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .app-header {
+    background: var(--paper-card);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+  }
+
+  .logo span { color: var(--rose); font-style: italic; }
+
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-mid);
+    cursor: pointer;
+    transition: all var(--transition);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    color: var(--ink-mid);
+  }
+
+  .btn:hover { background: var(--paper-warm); border-color: var(--border-mid); }
+
+  .btn-primary {
+    background: var(--rose);
+    color: white;
+    border-color: var(--rose);
+  }
+
+  .btn-primary:hover { background: var(--rose-dark); border-color: var(--rose-dark); }
+
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  .btn-ghost { border-color: transparent; color: var(--ink-soft); }
+  .btn-ghost:hover { background: var(--paper-warm); border-color: var(--border); color: var(--ink); }
+
+  .btn-danger { color: var(--rose); border-color: var(--rose-mid); }
+  .btn-danger:hover { background: var(--rose-light); }
+
+  /* MAIN LAYOUT */
+  .app-body {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* GLOBAL STATS */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-value span { font-size: 16px; color: var(--ink-soft); }
+
+  .global-progress-track {
+    height: 4px;
+    background: var(--paper-warm);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .global-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rose), var(--gold));
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  /* FILTERS */
+  .filters-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-label {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    margin-right: 4px;
+  }
+
+  .filter-chip {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border-mid);
+    cursor: pointer;
+    transition: all var(--transition);
+    background: transparent;
+    color: var(--ink-soft);
+  }
+
+  .filter-chip:hover, .filter-chip.active {
+    background: var(--rose);
+    color: white;
+    border-color: var(--rose);
+  }
+
+  .search-input {
+    margin-left: auto;
+    padding: 6px 14px;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: var(--paper-card);
+    color: var(--ink);
+    outline: none;
+    transition: all var(--transition);
+    width: 220px;
+  }
+
+  .search-input:focus { border-color: var(--rose); }
+
+  /* EPISODE GRID */
+  .episodes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+
+  /* EPISODE CARD */
+  .episode-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+    transition: all var(--transition);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .episode-card:hover { box-shadow: var(--shadow-card); transform: translateY(-1px); }
+
+  .card-header {
+    padding: 1.25rem 1.25rem 1rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .ep-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    letter-spacing: 0.05em;
+  }
+
+  .category-badge {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .cat-autoestima { background: var(--rose-light); color: var(--rose-dark); }
+  .cat-liderazgo { background: #E8F0FB; color: #2D5AA0; }
+  .cat-relaciones { background: #EDF5E8; color: #2D6B20; }
+  .cat-reinvención { background: var(--gold-light); color: #7A5C10; }
+  .cat-especial { background: #F0EBF8; color: #5B3080; }
+
+  .type-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    border: 1px solid var(--border-mid);
+    color: var(--ink-soft);
+    margin-left: auto;
+  }
+
+  .episode-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .episode-desc {
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* PROGRESS BAR */
+  .card-progress {
+    padding: 0 1.25rem 1rem;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .progress-pct {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 5px;
+  }
+
+  .status-label {
+    font-size: 11px;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+  }
+
+  .progress-track {
+    height: 5px;
+    background: var(--paper-warm);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  .status-none .progress-fill { background: var(--border-mid); }
+  .status-progress .progress-fill { background: var(--gold); }
+  .status-done .progress-fill { background: #5BAD6F; }
+
+  .status-none .status-dot { background: var(--border-mid); }
+  .status-progress .status-dot { background: var(--gold); }
+  .status-done .status-dot { background: #5BAD6F; }
+
+  /* CARD ACTIONS */
+  .card-actions {
+    padding: 10px 1.25rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    background: var(--paper-warm);
+  }
+
+  /* EXPANDED PANEL */
+  .card-expanded {
+    display: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-expanded.open { display: block; }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--paper-card);
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all var(--transition);
+    border: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .tab.active { color: var(--rose); border-bottom-color: var(--rose); }
+  .tab:hover:not(.active) { color: var(--ink); background: var(--paper-warm); }
+
+  .tab-content { display: none; padding: 1.25rem; }
+  .tab-content.active { display: block; }
+
+  /* CHECKLIST */
+  .checklist-section { margin-bottom: 1.25rem; }
+
+  .checklist-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .checklist-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .checklist-item:last-child { border-bottom: none; }
+
+  .check-box {
+    width: 17px;
+    height: 17px;
+    border: 1.5px solid var(--border-mid);
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all var(--transition);
+  }
+
+  .check-box.checked {
+    background: var(--rose);
+    border-color: var(--rose);
+  }
+
+  .check-box.checked::after {
+    content: '';
+    width: 9px;
+    height: 5px;
+    border-left: 2px solid white;
+    border-bottom: 2px solid white;
+    transform: rotate(-45deg) translateY(-1px);
+  }
+
+  .check-label {
+    font-size: 13px;
+    color: var(--ink-mid);
+    cursor: pointer;
+  }
+
+  .check-label.done {
+    text-decoration: line-through;
+    color: var(--ink-soft);
+  }
+
+  .check-date {
+    font-size: 11px;
+    color: var(--ink-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px 8px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper-warm);
+    cursor: pointer;
+    transition: border-color var(--transition);
+  }
+
+  .check-date:focus { outline: none; border-color: var(--rose); }
+
+  /* FIELDS */
+  .field-group { margin-bottom: 1rem; }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+    display: block;
+  }
+
+  .field-input, .field-textarea, .field-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--paper-card);
+    transition: border-color var(--transition);
+    outline: none;
+    line-height: 1.5;
+  }
+
+  .field-textarea { resize: vertical; min-height: 80px; }
+  .field-input:focus, .field-textarea:focus, .field-select:focus { border-color: var(--rose); }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(28,23,20,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--paper-card);
+    border-radius: var(--radius);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 560px;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--paper-card);
+  }
+
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition);
+  }
+
+  .modal-close:hover { background: var(--paper-warm); }
+
+  .modal-body { padding: 1.5rem; }
+
+  .modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    background: var(--paper-warm);
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--ink-soft);
+    grid-column: 1 / -1;
+  }
+
+  .empty-icon {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 300;
+    color: var(--rose-mid);
+    margin-bottom: 1rem;
+  }
+
+  .empty-text { font-size: 15px; margin-bottom: 1.5rem; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--ink);
+    color: white;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* INVITE FIELD */
+  .guest-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .toggle-btn {
+    position: relative;
+    width: 38px;
+    height: 21px;
+    border-radius: 11px;
+    background: var(--border-mid);
+    border: none;
+    cursor: pointer;
+    transition: background var(--transition);
+    flex-shrink: 0;
+  }
+
+  .toggle-btn::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: white;
+    transition: transform var(--transition);
+  }
+
+  .toggle-btn.on { background: var(--rose); }
+  .toggle-btn.on::after { transform: translateX(17px); }
+
+  @media (max-width: 700px) {
+    .stats-bar { grid-template-columns: 1fr 1fr; }
+    .episodes-grid { grid-template-columns: 1fr; }
+    .field-row { grid-template-columns: 1fr; }
+    .app-body { padding: 1rem; }
+    .filters-row { gap: 6px; }
+    .search-input { width: 100%; margin-left: 0; }
+  }
+
+  .autosave-indicator {
+    font-size: 11px;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .autosave-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #5BAD6F;
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo">Isis Hypatia <span>— Podcast</span></div>
+  <div class="header-actions">
+    <div class="autosave-indicator">
+      <div class="autosave-dot"></div>
+      <span id="autosave-text">Guardado</span>
+    </div>
+    <button class="btn btn-primary" onclick="openNewEpisodeModal()">+ Nuevo episodio</button>
+  </div>
+</header>
+
+<main class="app-body">
+
+  <!-- GLOBAL STATS -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-label">Total episodios</div>
+      <div class="stat-value" id="stat-total">0</div>
+      <div class="global-progress-track">
+        <div class="global-progress-fill" id="global-bar" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Completados</div>
+      <div class="stat-value" id="stat-done" style="color:#5BAD6F">0</div>
+      <div class="global-progress-track">
+        <div class="global-progress-fill" id="done-bar" style="width:0%;background:#5BAD6F"></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">En producción</div>
+      <div class="stat-value" id="stat-wip" style="color:var(--gold)">0</div>
+      <div class="global-progress-track">
+        <div class="global-progress-fill" id="wip-bar" style="width:0%;background:var(--gold)"></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Progreso global</div>
+      <div class="stat-value" id="stat-pct">0<span>%</span></div>
+      <div class="global-progress-track">
+        <div class="global-progress-fill" id="pct-bar" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters-row">
+    <span class="filter-label">Estado:</span>
+    <button class="filter-chip active" onclick="setFilter('estado','todos',this)">Todos</button>
+    <button class="filter-chip" onclick="setFilter('estado','none',this)">Sin iniciar</button>
+    <button class="filter-chip" onclick="setFilter('estado','progress',this)">En proceso</button>
+    <button class="filter-chip" onclick="setFilter('estado','done',this)">Completados</button>
+    <span class="filter-label" style="margin-left:8px">Categoría:</span>
+    <button class="filter-chip active" onclick="setFilter('cat','todos',this)" data-group="cat">Todas</button>
+    <button class="filter-chip" onclick="setFilter('cat','autoestima',this)" data-group="cat">Autoestima</button>
+    <button class="filter-chip" onclick="setFilter('cat','liderazgo',this)" data-group="cat">Liderazgo</button>
+    <button class="filter-chip" onclick="setFilter('cat','relaciones',this)" data-group="cat">Relaciones</button>
+    <button class="filter-chip" onclick="setFilter('cat','reinvención',this)" data-group="cat">Reinvención</button>
+    <input class="search-input" type="text" placeholder="Buscar episodio..." id="search-input" oninput="renderCards()">
+  </div>
+
+  <!-- EPISODES -->
+  <div class="episodes-grid" id="episodes-grid"></div>
+</main>
+
+<!-- MODAL: NEW / EDIT EPISODE -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Nuevo episodio</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Número de episodio</label>
+          <input class="field-input" type="number" id="f-number" min="0" placeholder="Ej: 01">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Categoría</label>
+          <select class="field-select" id="f-category">
+            <option value="autoestima">Autoestima e Identidad</option>
+            <option value="liderazgo">Liderazgo y Carrera</option>
+            <option value="relaciones">Relaciones y Límites</option>
+            <option value="reinvención">Reinvención y Expansión</option>
+            <option value="especial">Especial</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Título del episodio</label>
+        <input class="field-input" type="text" id="f-title" placeholder="Ej: La voz que llevas más tiempo sin escuchar">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Descripción breve</label>
+        <textarea class="field-textarea" id="f-desc" rows="2" placeholder="¿De qué trata este episodio?"></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Tipo de episodio</label>
+          <select class="field-select" id="f-type">
+            <option value="solo">Solo</option>
+            <option value="entrevista">Entrevista</option>
+            <option value="especial">Especial / Finale</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Fecha de publicación</label>
+          <input class="field-input" type="date" id="f-pubdate">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">¿Tiene invitada?</label>
+        <div class="guest-row">
+          <button class="toggle-btn" id="guest-toggle" onclick="toggleGuest()"></button>
+          <input class="field-input" type="text" id="f-guest" placeholder="Nombre de la invitada" style="display:none; flex:1">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Pregunta poderosa del episodio</label>
+        <textarea class="field-textarea" id="f-question" rows="2" placeholder="La pregunta que abrirá el episodio…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEpisode()">Guardar episodio</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DATA MODEL
+// ============================================================
+const TASKS = [
+  { id:'script', label:'Desarrollo de script', section:'Preproducción' },
+  { id:'question', label:'Pregunta poderosa + microherramienta', section:'Preproducción' },
+  { id:'recording', label:'Grabación del episodio', section:'Producción' },
+  { id:'editing', label:'Edición y masterización', section:'Producción' },
+  { id:'cover', label:'Diseño de portada (Canva)', section:'Diseño' },
+  { id:'promo_ig', label:'Diseño de promo para Instagram', section:'Diseño' },
+  { id:'clips', label:'Creación de clips (TikTok / Reels)', section:'Diseño' },
+  { id:'spotify_pub', label:'Publicación en Spotify / Anchor', section:'Distribución' },
+  { id:'youtube_pub', label:'Publicación en YouTube', section:'Distribución' },
+  { id:'skool_pub', label:'Publicación en Skool / Comunidad', section:'Distribución' },
+  { id:'captions', label:'Redacción de captions', section:'Copy' },
+  { id:'hashtags', label:'Hashtags e investigación SEO', section:'Copy' },
+  { id:'email', label:'Email / newsletter a lista', section:'Copy' },
+  { id:'stories', label:'Stories de lanzamiento (3-5 slides)', section:'Distribución' },
+];
+
+const CAT_LABELS = {
+  autoestima: 'Autoestima',
+  liderazgo: 'Liderazgo',
+  relaciones: 'Relaciones',
+  reinvención: 'Reinvención',
+  especial: 'Especial',
+};
+
+let episodes = [];
+let activeFilters = { estado: 'todos', cat: 'todos' };
+let editingId = null;
+let guestOn = false;
+
+// ============================================================
+// PERSISTENCE
+// ============================================================
+function save() {
+  localStorage.setItem('isis-hypatia-v2', JSON.stringify(episodes));
+  const el = document.getElementById('autosave-text');
+  el.textContent = 'Guardado ✓';
+  setTimeout(() => { el.textContent = 'Guardado'; }, 2000);
+}
+
+function load() {
+  const raw = localStorage.getItem('isis-hypatia-v2');
+  if (raw) {
+    episodes = JSON.parse(raw);
+  } else {
+    episodes = getDefaultEpisodes();
+    save();
+  }
+}
+
+// ============================================================
+// DEFAULT DATA
+// ============================================================
+function makeEp(num, cat, title, desc, type, question) {
+  const tasks = {};
+  TASKS.forEach(t => { tasks[t.id] = { done: false, date: '' }; });
+  return {
+    id: Date.now() + Math.random(),
+    number: num,
+    category: cat,
+    title,
+    desc,
+    type: type || 'solo',
+    guest: false,
+    guestName: '',
+    question: question || '',
+    pubDate: '',
+    tasks,
+    script: '',
+    hooks: '',
+    caption_ig: '',
+    caption_yt: '',
+    caption_spotify: '',
+    hashtags: '',
+    cta: '',
+  };
+}
+
+function getDefaultEpisodes() {
+  return [
+    makeEp(1, 'autoestima',
+      'La mujer en la que te has convertido sin darte cuenta',
+      'Reflexión sobre el crecimiento silencioso. Cómo te transformas incluso cuando no lo ves.',
+      'solo',
+      '¿Qué diría de ti la versión de hace un año si pudiera verte hoy?'),
+    makeEp(2, 'liderazgo',
+      'El legado que estás construyendo sin darte cuenta — ya es real',
+      'Liderazgo desde la identidad, no desde el cargo. Lo que dejas sin proponértelo.',
+      'solo',
+      '¿Qué dirá de ti tu versión de 80 años sobre lo que elegiste hacer ahora?'),
+    makeEp(3, 'relaciones',
+      'Las que se quedan y las que se van — un balance honesto de vínculos',
+      'Auditoría emocional de relaciones. Expansión vs contracción. Sin culpa, con claridad.',
+      'solo',
+      '¿Con quién te rodeas hoy que celebra tu crecimiento sin sentirlo como amenaza?'),
+    makeEp(4, 'reinvención',
+      'Un año eligiéndome — conversación de cierre de temporada',
+      'Episodio especial de cierre. Entrevista real sobre transformación personal.',
+      'especial',
+      '¿Qué aprendiste este año que no podrías haber aprendido sin haberlo vivido tú misma?'),
+  ];
+}
+
+// ============================================================
+// COMPUTED
+// ============================================================
+function getProgress(ep) {
+  const total = TASKS.length;
+  const done = TASKS.filter(t => ep.tasks[t.id]?.done).length;
+  return Math.round((done / total) * 100);
+}
+
+function getStatus(ep) {
+  const pct = getProgress(ep);
+  if (pct === 0) return 'none';
+  if (pct === 100) return 'done';
+  return 'progress';
+}
+
+function getStatusLabel(status) {
+  if (status === 'none') return 'Sin iniciar';
+  if (status === 'progress') return 'En proceso';
+  return 'Completado';
+}
+
+// ============================================================
+// STATS
+// ============================================================
+function updateStats() {
+  const total = episodes.length;
+  const done = episodes.filter(e => getStatus(e) === 'done').length;
+  const wip = episodes.filter(e => getStatus(e) === 'progress').length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const avgPct = total ? Math.round(episodes.reduce((s, e) => s + getProgress(e), 0) / total) : 0;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-wip').textContent = wip;
+  document.getElementById('stat-pct').innerHTML = avgPct + '<span>%</span>';
+  document.getElementById('global-bar').style.width = (total ? 100 : 0) + '%';
+  document.getElementById('done-bar').style.width = (total ? (done/total*100) : 0) + '%';
+  document.getElementById('wip-bar').style.width = (total ? (wip/total*100) : 0) + '%';
+  document.getElementById('pct-bar').style.width = avgPct + '%';
+}
+
+// ============================================================
+// RENDER CARDS
+// ============================================================
+function renderCards() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const grid = document.getElementById('episodes-grid');
+  grid.innerHTML = '';
+
+  let filtered = episodes.filter(ep => {
+    const matchSearch = !search ||
+      ep.title.toLowerCase().includes(search) ||
+      ep.desc.toLowerCase().includes(search);
+    const matchStatus = activeFilters.estado === 'todos' || getStatus(ep) === activeFilters.estado;
+    const matchCat = activeFilters.cat === 'todos' || ep.category === activeFilters.cat;
+    return matchSearch && matchStatus && matchCat;
+  });
+
+  filtered.sort((a, b) => a.number - b.number);
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">✦</div>
+      <div class="empty-text">No hay episodios que coincidan con los filtros.</div>
+      <button class="btn btn-primary" onclick="openNewEpisodeModal()">+ Crear primer episodio</button>
+    </div>`;
+    return;
+  }
+
+  filtered.forEach(ep => {
+    const pct = getProgress(ep);
+    const status = getStatus(ep);
+    const div = document.createElement('div');
+    div.className = 'episode-card';
+    div.dataset.id = ep.id;
+
+    div.innerHTML = `
+      <div class="card-header" onclick="toggleExpand('${ep.id}')">
+        <div class="card-meta">
+          <span class="ep-number">EP ${String(ep.number).padStart(2,'0')}</span>
+          <span class="category-badge cat-${ep.category}">${CAT_LABELS[ep.category]||ep.category}</span>
+          <span class="type-badge">${ep.type === 'entrevista' ? '★ Entrevista' : ep.type === 'especial' ? '♛ Especial' : 'Solo'}</span>
+        </div>
+        <div class="episode-title">${ep.title}</div>
+        ${ep.desc ? `<div class="episode-desc">${ep.desc}</div>` : ''}
+      </div>
+      <div class="card-progress">
+        <div class="progress-row">
+          <div class="status-label status-${status}">
+            <span class="status-dot"></span>
+            ${getStatusLabel(status)}
+          </div>
+          <span class="progress-pct">${pct}%</span>
+        </div>
+        <div class="progress-track status-${status}">
+          <div class="progress-fill" style="width:${pct}%"></div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-sm btn-ghost" onclick="toggleExpand('${ep.id}')">Ver detalles</button>
+        <button class="btn btn-sm btn-ghost" onclick="openEditModal('${ep.id}')">Editar</button>
+        <button class="btn btn-sm btn-danger btn-ghost" onclick="deleteEpisode('${ep.id}')">Eliminar</button>
+      </div>
+      <div class="card-expanded" id="exp-${ep.id}">
+        ${renderExpanded(ep)}
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+
+  updateStats();
+}
+
+// ============================================================
+// EXPANDED PANEL
+// ============================================================
+function renderExpanded(ep) {
+  const sections = [...new Set(TASKS.map(t => t.section))];
+  const checklistHTML = sections.map(sec => {
+    const items = TASKS.filter(t => t.section === sec);
+    return `<div class="checklist-section">
+      <div class="checklist-title">${sec}</div>
+      ${items.map(t => {
+        const task = ep.tasks[t.id] || { done: false, date: '' };
+        return `<div class="checklist-item">
+          <div class="check-box ${task.done ? 'checked' : ''}" onclick="toggleTask('${ep.id}','${t.id}')"></div>
+          <span class="check-label ${task.done ? 'done' : ''}" onclick="toggleTask('${ep.id}','${t.id}')">${t.label}</span>
+          <input type="date" class="check-date" value="${task.date||''}" onchange="setTaskDate('${ep.id}','${t.id}',this.value)">
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'tab-prod-${ep.id}')">Producción</button>
+      <button class="tab" onclick="switchTab(this,'tab-script-${ep.id}')">Script & Notas</button>
+      <button class="tab" onclick="switchTab(this,'tab-copy-${ep.id}')">Copy & Promo</button>
+    </div>
+    <div class="tab-content active" id="tab-prod-${ep.id}">
+      ${ep.question ? `<div style="background:var(--rose-light);border-radius:var(--radius-sm);padding:12px;margin-bottom:1rem;font-size:13px;color:var(--rose-dark);font-style:italic;">"${ep.question}"</div>` : ''}
+      ${checklistHTML}
+    </div>
+    <div class="tab-content" id="tab-script-${ep.id}">
+      <div class="field-group">
+        <label class="field-label">Script / Notas del episodio</label>
+        <textarea class="field-textarea" rows="8" placeholder="Escribe aquí el script completo o tus notas de grabación…" onchange="updateField('${ep.id}','script',this.value)" onfocus="this.rows=14">${ep.script||''}</textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Ideas de hooks para redes</label>
+        <textarea class="field-textarea" rows="3" placeholder="Ideas para enganchar desde el primer segundo en video o audio…" onchange="updateField('${ep.id}','hooks',this.value)">${ep.hooks||''}</textarea>
+      </div>
+    </div>
+    <div class="tab-content" id="tab-copy-${ep.id}">
+      <div class="field-group">
+        <label class="field-label">Caption — Instagram</label>
+        <textarea class="field-textarea" rows="4" placeholder="Copy para publicación en Instagram…" onchange="updateField('${ep.id}','caption_ig',this.value)">${ep.caption_ig||''}</textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Caption — YouTube</label>
+        <textarea class="field-textarea" rows="4" placeholder="Descripción completa para YouTube…" onchange="updateField('${ep.id}','caption_yt',this.value)">${ep.caption_yt||''}</textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Caption — Spotify / Podcast</label>
+        <textarea class="field-textarea" rows="3" placeholder="Descripción para plataformas de podcast…" onchange="updateField('${ep.id}','caption_spotify',this.value)">${ep.caption_spotify||''}</textarea>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Hashtags</label>
+          <textarea class="field-textarea" rows="3" placeholder="#podcast #mujeres #autoestima…" onchange="updateField('${ep.id}','hashtags',this.value)">${ep.hashtags||''}</textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Call to Action</label>
+          <textarea class="field-textarea" rows="3" placeholder="¿A qué invitas a tu audiencia en este episodio?" onchange="updateField('${ep.id}','cta',this.value)">${ep.cta||''}</textarea>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleExpand(id) {
+  const el = document.getElementById('exp-' + id);
+  if (!el) return;
+  el.classList.toggle('open');
+}
+
+function switchTab(btn, targetId) {
+  const card = btn.closest('.card-expanded');
+  card.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  card.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(targetId)?.classList.add('active');
+}
+
+// ============================================================
+// TASK TOGGLE
+// ============================================================
+function toggleTask(epId, taskId) {
+  const ep = episodes.find(e => String(e.id) === String(epId));
+  if (!ep) return;
+  if (!ep.tasks[taskId]) ep.tasks[taskId] = { done: false, date: '' };
+  ep.tasks[taskId].done = !ep.tasks[taskId].done;
+  save();
+  refreshCard(ep);
+}
+
+function setTaskDate(epId, taskId, val) {
+  const ep = episodes.find(e => String(e.id) === String(epId));
+  if (!ep) return;
+  if (!ep.tasks[taskId]) ep.tasks[taskId] = { done: false, date: '' };
+  ep.tasks[taskId].date = val;
+  save();
+}
+
+function updateField(epId, field, val) {
+  const ep = episodes.find(e => String(e.id) === String(epId));
+  if (!ep) return;
+  ep[field] = val;
+  save();
+}
+
+function refreshCard(ep) {
+  const pct = getProgress(ep);
+  const status = getStatus(ep);
+  const card = document.querySelector(`.episode-card[data-id="${ep.id}"]`);
+  if (!card) return;
+
+  const dotEl = card.querySelector('.status-dot');
+  const labelEl = card.querySelector('.status-label');
+  const pctEl = card.querySelector('.progress-pct');
+  const fillEl = card.querySelector('.progress-fill');
+  const trackEl = card.querySelector('.progress-track');
+
+  if (dotEl) dotEl.className = 'status-dot';
+  if (labelEl) { labelEl.className = `status-label status-${status}`; labelEl.innerHTML = `<span class="status-dot"></span>${getStatusLabel(status)}`; }
+  if (pctEl) pctEl.textContent = pct + '%';
+  if (fillEl) fillEl.style.width = pct + '%';
+  if (trackEl) trackEl.className = `progress-track status-${status}`;
+
+  const checkItems = card.querySelectorAll('.checklist-item');
+  checkItems.forEach(item => {
+    const box = item.querySelector('.check-box');
+    const lbl = item.querySelector('.check-label');
+    if (!box || !lbl) return;
+    const onclick = box.getAttribute('onclick') || '';
+    const match = onclick.match(/toggleTask\('([^']+)','([^']+)'\)/);
+    if (!match) return;
+    const tid = match[2];
+    const task = ep.tasks[tid];
+    if (task?.done) { box.classList.add('checked'); lbl.classList.add('done'); }
+    else { box.classList.remove('checked'); lbl.classList.remove('done'); }
+  });
+
+  updateStats();
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openNewEpisodeModal() {
+  editingId = null;
+  guestOn = false;
+  document.getElementById('modal-title').textContent = 'Nuevo episodio';
+  document.getElementById('f-number').value = episodes.length + 1;
+  document.getElementById('f-category').value = 'autoestima';
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-type').value = 'solo';
+  document.getElementById('f-pubdate').value = '';
+  document.getElementById('f-guest').value = '';
+  document.getElementById('f-question').value = '';
+  updateGuestUI();
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function openEditModal(id) {
+  const ep = episodes.find(e => String(e.id) === String(id));
+  if (!ep) return;
+  editingId = ep.id;
+  guestOn = ep.guest || false;
+  document.getElementById('modal-title').textContent = 'Editar episodio';
+  document.getElementById('f-number').value = ep.number;
+  document.getElementById('f-category').value = ep.category;
+  document.getElementById('f-title').value = ep.title;
+  document.getElementById('f-desc').value = ep.desc || '';
+  document.getElementById('f-type').value = ep.type || 'solo';
+  document.getElementById('f-pubdate').value = ep.pubDate || '';
+  document.getElementById('f-guest').value = ep.guestName || '';
+  document.getElementById('f-question').value = ep.question || '';
+  updateGuestUI();
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  editingId = null;
+}
+
+function toggleGuest() {
+  guestOn = !guestOn;
+  updateGuestUI();
+}
+
+function updateGuestUI() {
+  const btn = document.getElementById('guest-toggle');
+  const input = document.getElementById('f-guest');
+  btn.className = 'toggle-btn' + (guestOn ? ' on' : '');
+  input.style.display = guestOn ? 'block' : 'none';
+}
+
+function saveEpisode() {
+  const num = parseInt(document.getElementById('f-number').value) || 0;
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { showToast('El título es obligatorio'); return; }
+
+  if (editingId) {
+    const ep = episodes.find(e => String(e.id) === String(editingId));
+    if (ep) {
+      ep.number = num;
+      ep.category = document.getElementById('f-category').value;
+      ep.title = title;
+      ep.desc = document.getElementById('f-desc').value.trim();
+      ep.type = document.getElementById('f-type').value;
+      ep.pubDate = document.getElementById('f-pubdate').value;
+      ep.guest = guestOn;
+      ep.guestName = document.getElementById('f-guest').value.trim();
+      ep.question = document.getElementById('f-question').value.trim();
+    }
+    showToast('Episodio actualizado ✓');
+  } else {
+    const tasks = {};
+    TASKS.forEach(t => { tasks[t.id] = { done: false, date: '' }; });
+    episodes.push({
+      id: Date.now(),
+      number: num,
+      category: document.getElementById('f-category').value,
+      title,
+      desc: document.getElementById('f-desc').value.trim(),
+      type: document.getElementById('f-type').value,
+      pubDate: document.getElementById('f-pubdate').value,
+      guest: guestOn,
+      guestName: document.getElementById('f-guest').value.trim(),
+      question: document.getElementById('f-question').value.trim(),
+      tasks,
+      script: '', hooks: '', caption_ig: '', caption_yt: '',
+      caption_spotify: '', hashtags: '', cta: '',
+    });
+    showToast('Episodio creado ✓');
+  }
+
+  save();
+  closeModal();
+  renderCards();
+}
+
+function deleteEpisode(id) {
+  if (!confirm('¿Eliminar este episodio? Esta acción no se puede deshacer.')) return;
+  episodes = episodes.filter(e => String(e.id) !== String(id));
+  save();
+  renderCards();
+  showToast('Episodio eliminado');
+}
+
+// ============================================================
+// FILTERS
+// ============================================================
+function setFilter(group, val, btn) {
+  activeFilters[group] = val;
+  const siblings = btn.closest('.filters-row').querySelectorAll(
+    group === 'estado' ? '.filter-chip:not([data-group])' : '.filter-chip[data-group="cat"]'
+  );
+  siblings.forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards();
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+load();
+renderCards();
+</script>
+</body>
+</html>
